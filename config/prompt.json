@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "target_model": "cosmos-reason2-8b",
+  "description": "Qt/C++에서 선택된 이벤트 키의 prompt를 조합하여 사용하는 운전 영상 이벤트 판정 프롬프트",
+  "composition": {
+    "order": [
+      "common_prompt",
+      "selected_event_header",
+      "events.<selected_key>.prompt",
+      "output_prompt"
+    ],
+    "no_event_order": [
+      "no_event_prompt"
+    ],
+    "event_separator": "\n\n",
+    "selected_event_header_template": "Selected events to evaluate: {{SELECTED_EVENT_NAMES}}",
+    "selected_event_names_separator": ", ",
+    "placeholder_note": "{{SELECTED_EVENT_NAMES}}를 선택된 events 항목의 output_event 값 목록으로 치환합니다. 선택한 각 events.<key>.prompt를 event_separator로 연결합니다. 선택된 이벤트 키가 0개이면 no_event_order를 적용하여 no_event_prompt만 사용합니다. 이때 common_prompt, selected_event_header, 이벤트 prompt, output_prompt를 추가하지 않습니다. 이벤트 선택 시 기존 order를 적용하고 선택 목록 헤더를 반드시 포함합니다. 매 요청마다 프롬프트 문자열을 새로 만들며 이전 요청의 프롬프트나 응답을 이어 붙이지 않습니다. JSON 전체나 선택하지 않은 이벤트 정의를 모델에 전달하지 않습니다."
+  },
+  "common_prompt": "Analyze the entire driving video from beginning to end. Use the temporal sequence rather than a single frame. Always classify the predominant time of day and weather across the video, regardless of which events are selected. For time of day, choose exactly one of daytime or nighttime based on visible natural lighting; a dark tunnel or temporary shadow alone does not establish nighttime. For weather, choose exactly one of clear, overcast, rain, snow, or fog. Use clear for generally clear skies without visible precipitation or fog, overcast for predominantly cloud-covered skies without visible precipitation or fog, rain for visible rainfall, snow for visible snowfall, and fog for visible atmospheric fog reducing visibility. A wet road alone does not establish rain, and snow on the ground alone does not establish snowfall. If conditions vary, choose the condition predominant over the visible duration; if evidence is limited, choose the label best supported by visible evidence. Evaluate only the events explicitly selected below. If the selected event list is empty or says none, do not evaluate or report any events; classify only the time of day and weather. Judge only from clear visible evidence and do not infer behavior, legality, intent, or causality that cannot be visually confirmed. Apply each selected event's criteria independently. If the required evidence is ambiguous or incomplete, return No for that event.",
+  "output_prompt": "Always begin with exactly two consecutive lines: Time: <label> followed by Weather: <label>, then exactly one result block for every selected event, in the same order as the selected event list. For Time, output exactly one label: daytime or nighttime. For Weather, output exactly one label: clear, overcast, rain, snow, or fog. Output the chosen label on the same line as its field name, after a colon and one space; do not print slash-separated alternatives. Use the exact Output Event name defined in each event module. Do not omit events whose result is No. If no events are selected (the selected event list is empty or says none), output exactly the two Time and Weather lines and end immediately after the weather label. Do not include an Event, Result, or Evidence field or any blank lines in this case. Do not add Markdown formatting, bullets, numbering, JSON, explanations, or any text outside these lines and result blocks. Put one blank line after the Weather line before the first event result block, and separate multiple event result blocks with one blank line.\n\nUse the following format when at least one event is selected. When no events are selected, use only its first two lines:\nTime: <daytime or nighttime>\nWeather: <clear, overcast, rain, snow, or fog>\n\nEvent: <exact Output Event name>\nResult: <Yes or No>\nEvidence: <one brief sentence describing the decisive visible temporal evidence; when Result is No, briefly state which required evidence was not observed>"
+}
+
