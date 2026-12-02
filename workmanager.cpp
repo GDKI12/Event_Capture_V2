@@ -58,8 +58,9 @@ void WorkManager::start()
         settings.setIniCodec("UTF-8");
         configuredCameras = settings.value("setting/cam_list",
                                           settings.value("setting/cams", defaults)).toStringList();
-        configRoot = settings.value("files/sensor_root", configRoot).toString().trimmed();
-        configRoot = QDir(QFileInfo(configPath).absolutePath()).absoluteFilePath(configRoot);
+        const auto configuredRoot = settings.value("setting/root_path").toString().trimmed();
+        if (!configuredRoot.isEmpty())
+            configRoot = QDir(QFileInfo(configPath).absolutePath()).absoluteFilePath(configuredRoot);
         options.rawFormat = settings.value("files/raw_format", options.rawFormat).toString().trimmed().toLower();
         const auto size = settings.value("files/raw_size", "2048x1536").toString().trimmed();
         static const QRegularExpression dimensions(QStringLiteral("^([0-9]{1,5})x([0-9]{1,5})$"));
